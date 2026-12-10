@@ -4,6 +4,8 @@ Go library and CLI that read usage counters from an IQOS ILUMA device over USB a
 
 Tested on one device only: **IQOS ILUMA i ONE (M0033), USB VID `0x2759` / PID `0x0003`**, on macOS (Apple Silicon), 2026-12-11. Other models are untested.
 
+How the protocol works, how it was worked out and what is still unknown: [docs/how-it-works.md](docs/how-it-works.md).
+
 Not affiliated with Philip Morris. Writing to the device is at your own risk. In some regions the official way to clear a device lock is a visit to an IQOS store.
 
 ## CLI
