@@ -93,7 +93,7 @@ The Rust crate's lock sequence also sends `C0 01 00 F6` after the write. Its che
 
 ## 5. Lock
 
-- The lock lives in register `0x04` on the device itself, so it survives unplugging and charging (verified: the device stayed locked off the cable).
+- The lock lives in register `0x04` on the device itself, so it survives unplugging (verified: the device stayed locked off the cable). Whether it survives a full discharge or a 10-second reset is unknown.
 - Locked device behaviour (verified): a short press or inserting a stick makes the top and bottom lights flash white; heating does not start. IQOS documents the same symptom as "Device lock mode is activated".
 - The library always reads the register back after a write and returns an error if it does not match, and it treats any unknown non-zero value as locked.
 - In some regions (Georgia among them) IQOS support says only a store can clear the lock. Keep a working unlock path before locking: the gate page has an emergency unlock for this reason.
