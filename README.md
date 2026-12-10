@@ -75,16 +75,8 @@ _ = dev.Unlock(ctx)
 
 Because constants come from a GPL-3.0 project, keep this repository private or release it under GPL-3.0.
 
-## Chrome page
-
-```sh
-go run ./cmd/iqosweb   # then open http://127.0.0.1:8766 in Chrome or Edge
-```
-
-Pair the device once with "Подключить IQOS"; afterwards the page reattaches on plug-in, locks the device on connect (configurable), counts sticks per day, and unlocks only after an arithmetic challenge that gets harder and slower as the daily limit fills up. Protocol tests: `node --test web/`.
-
 ## Limits
 
 - The ILUMA i ONE has no Bluetooth, so lock and unlock need a USB connection.
 - iPhone cannot drive it: Safari has no WebHID and iOS apps cannot open generic USB HID devices.
-- Desktop Chrome/Edge can, through WebHID, with the same frames.
+- Desktop Chrome/Edge can, through WebHID, with the same frames (the gate page lives in a separate repository, `iqos-gate`).
