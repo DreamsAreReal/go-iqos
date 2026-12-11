@@ -62,6 +62,37 @@ func (r Response) IsError() bool { return r.Flags&FlagError != 0 }
 // IsWriteAck reports whether the response acknowledges a write.
 func (r Response) IsWriteAck() bool { return r.Flags&FlagWrite != 0 && !r.IsError() }
 
+// Matches reports whether raw response resp answers request req: same address (or an error
+// reply, which one-piece devices send from address 0x08), same register for short frames,
+// and for long frames a payload that starts with the request arguments.
+// Transports use it to skip stale or unrelated reports instead of returning them as the reply.
+func Matches(req, resp []byte) bool {
+	if len(req) < 4 || len(resp) < 4 {
+		return false
+	}
+	respFlags := resp[1]
+	if resp[0] != req[0] && respFlags&FlagError == 0 {
+		return false
+	}
+	if req[1]&FlagLong == 0 {
+		return respFlags&FlagLong == 0 && resp[2] == req[2]
+	}
+	if respFlags&FlagLong == 0 || len(req) < 3+int(req[2]) {
+		return false
+	}
+	args := req[3 : 3+int(req[2])]
+	data := resp[3:]
+	if len(data) < len(args) {
+		return false
+	}
+	for i, b := range args {
+		if data[i] != b {
+			return false
+		}
+	}
+	return true
+}
+
 // Decode validates the checksum of a raw frame and splits it into parts.
 func Decode(raw []byte) (Response, error) {
 	if len(raw) < 4 {

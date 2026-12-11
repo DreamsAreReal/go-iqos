@@ -39,6 +39,10 @@ The device speaks one request/response protocol (called SCP in the crate and in 
 
 `usbhid.Transport` implements this with `github.com/bearsh/hid`, which bundles hidapi, so no system libraries are needed on macOS.
 
+**Read before write.** The device can NAK an OUT transfer unless an IN transfer is already pending (from source: V-VX/iqos PR #5, found with raw USB access through `nusb`). With hidapi this is handled by the backend: on open it starts listening for input reports and queues them (an IOHIDDevice callback on macOS, the kernel hidraw buffer on Linux, a reader thread with libusb), so an IN is always armed before `Exchange` writes. A raw USB implementation (WebUSB, `nusb`, firmware on a microcontroller) has to submit the IN transfer itself before sending the request.
+
+**Reply matching.** `Exchange` does not trust the first report it reads. It keeps reading until a reply passes `iqos.Matches(request, reply)` or the timeout expires: same address (or an error reply, which one-piece devices send from `0x08`), same register for short frames, and for long frames a payload that starts with the request arguments. This drops stale replies, for example one that arrives late for a request that already timed out, instead of returning them as the answer to the next request. The cases are covered by `TestMatches` with captured frames.
+
 ### Bluetooth LE (from source, not tested)
 
 - Service `daebb240-b041-11e4-9e45-0002a5d5c51b`.

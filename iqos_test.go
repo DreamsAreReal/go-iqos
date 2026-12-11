@@ -177,3 +177,25 @@ func TestBlockedSince(t *testing.T) {
 		t.Errorf("aborted stick: got %d, want 0", n)
 	}
 }
+
+func TestMatches(t *testing.T) {
+	cases := []struct {
+		req, resp string
+		want      bool
+	}{
+		{"c0 00 04 1c", "c0 84 04 00 00 00 00 c7", true}, // lock read
+		{"c0 44 04 02 ff 00 00 5a", "c0 c0 04 f1", true}, // write ack
+		{"c0 00 03 09", "c0 88 03 54 30 4a 46 35 52 42 4a 54 36 50 35 46 42 37", true},
+		{"c9 00 04 1c", "08 a4 04 02 00 00 00 d0", true},                                // error reply from 0x08
+		{"c9 10 02 01 01 75 d6", "08 b0 04 01 01 02 00 22 2a", true},                    // long error reply
+		{"c0 10 02 01 01 75 d6", "c0 90 0a 00 04 da 07 01 01 ff f2 dd 1f c5 4c", false}, // clock reply to a counters request
+		{"c0 10 02 00 04 38 ef", "c0 90 0a 00 04 da 07 01 01 ff f2 dd 1f c5 4c", true},
+		{"c0 00 04 1c", "c0 84 21 1b 06 00 00 de", false}, // stale register 0x21 reply
+		{"c0 00 21 e7", "c0 c0 04 f1", false},             // stale write ack
+	}
+	for _, c := range cases {
+		if got := Matches(h(c.req), h(c.resp)); got != c.want {
+			t.Errorf("Matches(%s, %s) = %v, want %v", c.req, c.resp, got, c.want)
+		}
+	}
+}
